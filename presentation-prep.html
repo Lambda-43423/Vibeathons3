@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>樂庫簡報提綱 · 單車零件庫存與需求預測</title>
+<style>
+  :root {
+    --ink: #17324d;
+    --muted-ink: #5a7590;
+    --line: #c5dcf0;
+    --paper: #f7fbfe;
+    --paper-ink: #17324d;
+    --soft: #d7e9f7;
+    --soft-ink: #17324d;
+    --page: #e7f2fb;
+    --teal: #1b4ed8;
+    --orange: #5ba4e6;
+    --blue: #16324f;
+    --gold: #0369a1;
+    --red: #d64545;
+    --red-bg: #fde8e8;
+    --ok: #1d6a9a;
+    --ok-bg: #e3f1fa;
+    --radius: 12px;
+    --sans: "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
+    --mono: ui-monospace, "SF Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--page); }
+  body {
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .doc {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: var(--paper);
+    color: var(--paper-ink);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .kicker {
+    margin: 0 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 650;
+  }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; font-weight: 680; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 4px; font-weight: 680; }
+  h2 em { font-style: normal; color: var(--muted-ink); font-weight: 550; font-size: 15px; display: block; margin-top: 2px; }
+  h3 { font-size: 15px; margin: 16px 0 6px; }
+  p { margin: 0 0 10px; }
+  .lede { font-size: 16px; max-width: 68ch; }
+  .muted { color: var(--muted-ink); font-size: 13px; }
+  a { color: var(--teal); }
+  svg.nodes, svg.balance { display: block; width: 100%; height: 360px; }
+  svg.balance { height: 220px; }
+  img.flow { display: block; width: 100%; height: auto; }
+  .chart { height: 280px; }
+  .chart.tall { height: 320px; }
+  .chart svg, .bars svg { width: 100%; height: 100%; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 8px 0 0; font-size: 12px; color: var(--muted-ink); }
+  .legend i { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+  .legend i.dashed { height: 0; border-top: 2px dashed currentColor; background: transparent; width: 18px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.7fr); gap: 12px; align-items: stretch; }
+  .qr {
+    background: var(--soft);
+    color: var(--soft-ink);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .qr svg { width: 132px; height: 132px; background: var(--paper); border-radius: 8px; padding: 8px; }
+  .qr strong { font-size: 15px; }
+  .qr code { font-family: var(--mono); font-size: 11px; color: var(--muted-ink); }
+  .demos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .demos a {
+    flex: 1 1 180px;
+    text-decoration: none;
+    background: var(--soft);
+    color: var(--soft-ink);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .demos a strong { display: block; font-size: 14px; }
+  .demos a span { display: block; color: var(--muted-ink); font-size: 12px; margin-top: 2px; }
+  ol.steps { margin: 6px 0 0; padding-left: 1.2em; }
+  ol.steps li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted-ink); font-weight: 600; font-size: 12px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 650; }
+  .tag.bad { background: var(--red-bg); color: var(--red); }
+  .tag.warn { background: color-mix(in srgb, var(--gold) 16%, var(--paper)); color: var(--gold); }
+  .tag.ok { background: color-mix(in srgb, var(--ok) 16%, var(--paper)); color: var(--ok); }
+  .call { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .call div {
+    flex: 1 1 140px;
+    background: var(--soft);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .call .n { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .call .l { font-size: 12px; color: var(--muted-ink); }
+  @media (max-width: 720px) {
+    .pair { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<main class="doc">
+
+  <section class="card">
+    <p class="kicker">樂庫 LocoStock · 簡報提綱</p>
+    <h1>單車零件庫存與需求預測</h1>
+    <p class="lede">貨倉和每一個維修站都是庫存節點。系統先回答現在有什麼，再預測會用掉什麼，算出在交貨期之內會不會斷，最後讓節點之間互相調貨，而不是只由貨倉單向往下發。</p>
+    <p class="muted">場景「週二早班」，今天 2026-12-15。七種備件，葵涌中央貨倉，十個維修站。數字與正在跑的示範同一套，改過資料後用頂欄「一鍵重置」回到這裡。先開 <a href="http://localhost:3456/">總覽</a>。</p>
+    <img class="flow" src="/Users/lambda/PycharmProjects/vibeathons3/flowchart.png" alt="備件入庫、即時庫存、分配、消耗、歷史、需求預測、庫存風險分析、智能補貨建議、採購訂單的閉環" />
+  </section>
+
+  <section class="card" id="have">
+    <p class="kicker">01 · What do we have?</p>
+    <h2>我們現在有什麼 <em>線上庫存，貨倉和維修站都是節點</em></h2>
+    <p>庫存不是貨倉一張總表。葵涌中央貨倉和十個維修站各自記結餘，備件標上 QR Code，掃一次就寫進該節點。員工領用、調撥、盤點、報損都留在同一條流水裡，另一個視窗會一起變。</p>
+    <div class="pair">
+      <div>
+        <svg class="nodes" viewBox="0 0 560 340" role="img" aria-label="貨倉與十個維修站的庫存節點，數字為煞車皮現貨">
+          <style>
+            .edge { stroke: var(--line); stroke-width: 1.2; }
+            .box { fill: var(--paper); stroke: var(--line); }
+            .low { stroke: var(--red); stroke-width: 1.6; }
+            .high { stroke: var(--teal); stroke-width: 1.6; }
+            .hub { fill: var(--teal); }
+            .t { font-size: 12px; font-family: var(--sans); fill: var(--ink); }
+            .q { font-size: 12px; font-weight: 700; font-family: var(--sans); fill: var(--ink); }
+            .ht { fill: #f7fbfe; font-size: 13px; font-weight: 700; font-family: var(--sans); }
+            .hq { fill: #f7fbfe; font-size: 12px; font-family: var(--sans); }
+          </style>
+          <line class="edge" x1="250" y1="168" x2="120" y2="78"/>
+          <line class="edge" x1="250" y1="168" x2="250" y2="48"/>
+          <line class="edge" x1="250" y1="168" x2="370" y2="48"/>
+          <line class="edge" x1="250" y1="168" x2="470" y2="96"/>
+          <line class="edge" x1="250" y1="168" x2="500" y2="168"/>
+          <line class="edge" x1="250" y1="168" x2="430" y2="236"/>
+          <line class="edge" x1="250" y1="168" x2="470" y2="292"/>
+          <line class="edge" x1="250" y1="168" x2="300" y2="292"/>
+          <line class="edge" x1="250" y1="168" x2="130" y2="260"/>
+          <line class="edge" x1="250" y1="168" x2="500" y2="28"/>
+
+          <g transform="translate(70,48)"><rect class="box" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">元朗</text><text class="q" x="42" y="32" text-anchor="middle">13</text></g>
+          <g transform="translate(208,16)"><rect class="box" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">粉嶺</text><text class="q" x="42" y="32" text-anchor="middle">10</text></g>
+          <g transform="translate(328,16)"><rect class="box" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">上水</text><text class="q" x="42" y="32" text-anchor="middle">9</text></g>
+          <g transform="translate(428,72)"><rect class="box low" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">大埔</text><text class="q" x="42" y="32" text-anchor="middle">2</text></g>
+          <g transform="translate(458,144)"><rect class="box high" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">沙田</text><text class="q" x="42" y="32" text-anchor="middle">46</text></g>
+          <g transform="translate(388,212)"><rect class="box" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">大圍</text><text class="q" x="42" y="32" text-anchor="middle">13</text></g>
+          <g transform="translate(428,272)"><rect class="box" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">東涌</text><text class="q" x="42" y="32" text-anchor="middle">7</text></g>
+          <g transform="translate(250,272)"><rect class="box" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">荃灣</text><text class="q" x="42" y="32" text-anchor="middle">13</text></g>
+          <g transform="translate(80,236)"><rect class="box" width="84" height="40" rx="8"/><text class="t" x="42" y="17" text-anchor="middle">屯門</text><text class="q" x="42" y="32" text-anchor="middle">16</text></g>
+          <g transform="translate(452,8)"><rect class="box" width="96" height="40" rx="8"/><text class="t" x="48" y="17" text-anchor="middle">馬鞍山</text><text class="q" x="48" y="32" text-anchor="middle">12</text></g>
+
+          <g transform="translate(176,132)">
+            <rect class="hub" width="128" height="56" rx="12"/>
+            <text class="ht" x="64" y="24" text-anchor="middle">葵涌貨倉</text>
+            <text class="hq" x="64" y="42" text-anchor="middle">煞車皮 89</text>
+          </g>
+        </svg>
+        <p class="muted">示意位置，不是地圖比例。節點上的數字是煞車皮現貨。十個維修站合計 141 件，貨倉另有 89 件。紅框大埔只剩 2，青框沙田有 46。</p>
+      </div>
+      <aside class="qr">
+        <strong>備件標籤</strong>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="沙田煞車皮的 QR Code 示意">
+          <rect width="25" height="25" fill="var(--paper)" />
+          <path stroke="var(--ink)" d="M0 0.5h7m2 0h3m4 0h1m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m3 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h2m2 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h2m1 0h3m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m2 0h1m2 0h1M0 8.5h1m1 0h5m3 0h1m1 0h5m1 0h5M0 9.5h1m3 0h2m1 0h1m6 0h1m1 0h1m2 0h1m1 0h1m2 0h1M6 10.5h1m2 0h3m2 0h2m1 0h4m1 0h3M7 11.5h1m2 0h1m1 0h1m2 0h4m1 0h1m2 0h1M1 12.5h2m3 0h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1M0 13.5h6m4 0h1m1 0h2m2 0h1m2 0h1m2 0h1m1 0h1M0 14.5h1m2 0h1m2 0h1m1 0h2m5 0h1m1 0h1m1 0h1m2 0h3M0 15.5h1m2 0h3m4 0h1m1 0h1m1 0h5m5 0h1M0 16.5h1m4 0h2m5 0h9m1 0h2M8 17.5h3m2 0h1m1 0h2m3 0h1m1 0h1m1 0h1M0 18.5h7m3 0h5m1 0h1m1 0h1m1 0h2m1 0h2M0 19.5h1m5 0h1m1 0h1m2 0h1m4 0h1m3 0h1M0 20.5h1m1 0h3m1 0h1m1 0h4m3 0h10M0 21.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m1 0h2m1 0h2M0 22.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m3 0h1m1 0h2m1 0h2m1 0h1m1 0h1m3 0h1M0 24.5h7m1 0h1m3 0h1m1 0h1m3 0h1m3 0h3"/>
+        </svg>
+        <strong>LB-BRK-001 · 煞車皮</strong>
+        <span>沙田維修站</span>
+        <code>LOCO|brake-pad|sha-tin</code>
+        <span class="muted">掃到的是「這個備件、這個節點」，不是一張全網總數。</span>
+      </aside>
+    </div>
+    <div class="demos">
+      <a href="http://localhost:3456/inventory"><strong>庫存</strong><span>貨倉加十站分欄，點數字看該站</span></a>
+      <a href="http://localhost:3456/scan"><strong>掃碼作業</strong><span>示範碼、領用、調撥、盤點</span></a>
+      <a href="http://localhost:3456/movements"><strong>流水</strong><span>入庫、調撥、領用、退回、報損</span></a>
+      <a href="http://localhost:3456/map"><strong>香港地圖</strong><span>十個維修站和葵涌貨倉</span></a>
+    </div>
+    <h3>演示</h3>
+    <ol class="steps">
+      <li>開庫存，橫向捲到煞車皮：貨倉 89、沙田 46、大埔 2。欄名是「預計交貨週期」。</li>
+      <li>掃碼作業點「貨倉 · 煞車皮」，領用 5 件。另開庫存頁，貨倉從 89 變成 84。</li>
+      <li>做完用頂欄「一鍵重置」回到週二早班，再進下一節。</li>
+    </ol>
+  </section>
+
+  <section class="card" id="need">
+    <p class="kicker">02 · What will we need?</p>
+    <h2>接下來會用掉什麼 <em>各站自己的預測，再用騎行量和現場申請修正</em></h2>
+    <p>每個維修站、貨倉各自預測消耗，不是把全網數字平均分下去。平日和週末分開：煞車皮平日大約 9 件，週末預測升到 13 件。現場若有超出預測的申請，或某個站的實際騎行量高於歷史，備貨需求會跟著加上去。</p>
+    <p class="muted">全網煞車皮，2026-12-01 至 2027-01-05。實線是歷史消耗，虛線是預測。12 月 15 日是今天。</p>
+    <div id="chart-need" class="chart"></div>
+    <div class="legend">
+      <span><i style="background: var(--teal)"></i>歷史消耗</span>
+      <span><i class="dashed" style="color: var(--orange)"></i>預測消耗</span>
+      <span><i style="background: color-mix(in srgb, var(--orange) 35%, transparent); height: 8px"></i>預測區間</span>
+    </div>
+    <h3>騎行量把備貨往上修</h3>
+    <p class="muted">未來 14 日。左柱是按歷史用量，右柱是按目前車隊里程算出的磨耗。多出來的部分可以變成維修站的額外申請。</p>
+    <div id="chart-mile" class="chart" style="height: 200px"></div>
+    <p>座墊的結構日用量只有約 0.5 個，但元朗有一筆 12 個的異常申請。14 日需求因此從 6.8 拉到 18.8，補貨數量會用修正後的數字，而不是只看歷史。</p>
+    <p class="muted">近八週回測：四週加權的加權絕對百分比誤差約 4.4%，只沿用上一週約 5.1%。預測回測頁已從示範拿掉，這句留在講稿裡。</p>
+    <div class="demos">
+      <a href="http://localhost:3456/forecast"><strong>需求預測</strong><span>切全網、貨倉或任一維修站</span></a>
+      <a href="http://localhost:3456/mileage"><strong>里程預測</strong><span>馬鞍山、荃灣高出歷史的磨耗</span></a>
+      <a href="http://localhost:3456/requests"><strong>維修站申請</strong><span>依未來 7／14／30 日建議申請量</span></a>
+    </div>
+    <h3>演示</h3>
+    <ol class="steps">
+      <li>需求預測選煞車皮，對一下週末那截抬高的虛線。再切到大埔，圖會改用大埔自己的消耗。</li>
+      <li>里程預測指出荃灣煞車皮、馬鞍山內胎。這是「現在騎得比以前更多」的修正。</li>
+      <li>維修站申請選未來 14 日。建議量是預測減現貨、再減尚未完成的申請。可只提交一列，或一鍵生成。</li>
+    </ol>
+  </section>
+
+  <section class="card" id="reorder">
+    <p class="kicker">03 · When should we reorder?</p>
+    <h2>什麼時候該訂 <em>預測庫存碰到交貨期，就給出耗盡日和採購建議</em></h2>
+    <p>第二節的預測往下扣現貨，得到之後每一天的庫存。再疊上供應商要多久才到。現貨若撐不過這段空窗，今天就要落單，而且要明講：有些零件就算現在下單，貨到之前也會先斷。</p>
+    <div class="call">
+      <div><div class="n">12 月 20 日</div><div class="l">煞車線預測庫存見底</div></div>
+      <div><div class="n">21 日</div><div class="l">交貨週期，今天落單約 1 月 5 日到</div></div>
+      <div><div class="n">90 條</div><div class="l">建議採購 · HK$1,350 · 仍趕不及</div></div>
+      <div><div class="n">12 條</div><div class="l">貨倉現貨，約可支撐 4 日</div></div>
+    </div>
+    <p class="muted" style="margin-top:12px">煞車線，貨倉。左軸是每日消耗，右軸是庫存。歷史庫存由今天的 12 條往回推。紅線是耗盡，金線是「若今天落單」的最早到貨，中間就是空窗。示範頁的紅點只標耗盡，到貨那條在補貨規劃裡用交貨週期對照著講。</p>
+    <div id="chart-reorder" class="chart tall"></div>
+    <div class="legend">
+      <span><i style="background: var(--teal)"></i>歷史消耗</span>
+      <span><i class="dashed" style="color: var(--orange)"></i>預測消耗</span>
+      <span><i style="background: var(--blue)"></i>庫存</span>
+      <span><i class="dashed" style="color: var(--blue)"></i>預測庫存</span>
+      <span><i style="background: var(--red)"></i>耗盡 12/20</span>
+      <span><i style="background: var(--gold)"></i>若今天落單 · 1/5 到貨</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>備件</th><th class="num">貨倉現貨</th><th class="num">可支撐</th><th class="num">交貨</th><th>週二早班的建議</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>煞車線</td><td class="num">12 條</td><td class="num">4.0 日</td><td class="num">21 日</td><td><span class="tag bad">危急</span> 買 90 條，今天落單仍先斷貨</td></tr>
+        <tr><td>鏈條</td><td class="num">24 條</td><td class="num">12 日</td><td class="num">14 日</td><td><span class="tag bad">危急</span> 買 30 條，同樣趕不及</td></tr>
+        <tr><td>煞車皮</td><td class="num">89 件</td><td class="num">8.5 日</td><td class="num">7 日</td><td><span class="tag warn">偏高</span> 今天買 100 件，約 HK$1,200</td></tr>
+        <tr><td>座墊</td><td class="num">9 個</td><td class="num">4.1 日</td><td class="num">12 日</td><td><span class="tag bad">危急</span> 買 40 個，已含元朗那筆申請</td></tr>
+        <tr><td>內胎</td><td class="num">18 條</td><td class="num">3.0 日</td><td class="num">3 日</td><td><span class="tag ok">已覆蓋</span> 12 月 17 日到 60 條，不要再下單</td></tr>
+        <tr><td>腳踏</td><td class="num">59 對</td><td class="num">19.2 日</td><td class="num">10 日</td><td>大約一週後再看</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">同一段模擬裡，把交貨期算進去的補貨，滿足率約 98.0%；固定「低於 7 日用量才按最低量下單」約 77.6%。代價是平均在庫更高。</p>
+    <div class="demos">
+      <a href="http://localhost:3456/"><strong>總覽</strong><span>自動畫最緊急的備件，紅點標耗盡日</span></a>
+      <a href="http://localhost:3456/forecast"><strong>需求預測</strong><span>同一套耗盡標記，可改站點</span></a>
+      <a href="http://localhost:3456/reorder"><strong>補貨規劃</strong><span>每個備件都能勾，再生成採購單</span></a>
+      <a href="http://localhost:3456/orders"><strong>採購訂單</strong><span>確認到貨。在途量會計入，避免再買一次</span></a>
+      <a href="http://localhost:3456/alerts"><strong>預警</strong><span>撐不過交貨期的項目</span></a>
+      <a href="http://localhost:3456/simulator"><strong>情景模擬</strong><span>需求上調或交貨延遲之後，建議怎麼變</span></a>
+    </div>
+    <h3>演示</h3>
+    <ol class="steps">
+      <li>總覽第一張圖應是煞車線，紅點落在耗盡那天。講完 4 日庫存對 21 日交貨。</li>
+      <li>補貨規劃勾上煞車線（非危急的項目現在也能勾），生成採購單，到採購訂單看狀態。內胎那張在途單留著，說明系統為什麼建議量是 0。</li>
+      <li>情景模擬把交貨再延幾日，或把需求上調，看可支撐天數和建議量一起變。</li>
+    </ol>
+  </section>
+
+  <section class="card" id="optimize">
+    <p class="kicker">04 · How can we optimize?</p>
+    <h2>庫存放對地方 <em>節點之間互調，而不是只等貨倉下發</em></h2>
+    <p>平常是貨倉撥到維修站，單向走。結果是有的站堆著，有的站已經不夠。上面的預測知道每個節點未來 14 日還缺多少、扣掉安全庫存之後誰還有餘，就可以站對站調。貨倉自己已經低於補貨點時，不會再被調空。煞車皮貨倉 89 件，補貨點是 106，所以這筆從沙田出。</p>
+    <svg class="balance" viewBox="0 0 680 200" role="img" aria-label="沙田調 13 件煞車皮到大埔">
+      <style>
+        .b { fill: var(--soft); stroke: var(--line); }
+        .src { stroke: var(--teal); stroke-width: 1.6; }
+        .dst { stroke: var(--red); stroke-width: 1.6; }
+        .tt { font-size: 14px; font-family: var(--sans); fill: var(--ink); font-weight: 700; }
+        .ts { font-size: 12px; font-family: var(--sans); fill: var(--muted-ink); }
+        .mv { fill: none; stroke: var(--teal); stroke-width: 1.8; marker-end: url(#ah2); }
+        .dim { font-size: 12px; font-family: var(--sans); fill: var(--teal); }
+      </style>
+      <defs>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 Z" fill="var(--teal)" />
+        </marker>
+      </defs>
+      <rect class="b" x="16" y="36" width="150" height="92" rx="12"/>
+      <text class="tt" x="91" y="68" text-anchor="middle">葵涌貨倉</text>
+      <text class="ts" x="91" y="90" text-anchor="middle">煞車皮 89</text>
+      <text class="ts" x="91" y="108" text-anchor="middle">低於補貨點，不調出</text>
+
+      <rect class="b src" x="230" y="28" width="150" height="108" rx="12"/>
+      <text class="tt" x="305" y="58" text-anchor="middle">沙田</text>
+      <text class="ts" x="305" y="80" text-anchor="middle">現貨 46</text>
+      <text class="ts" x="305" y="100" text-anchor="middle">調出後 33</text>
+      <text class="ts" x="305" y="118" text-anchor="middle">扣掉預測仍有餘</text>
+
+      <path class="mv" d="M388 82 H470"/>
+      <text class="dim" x="429" y="72" text-anchor="middle">13 件 · 7.2 公里</text>
+
+      <rect class="b dst" x="478" y="28" width="180" height="108" rx="12"/>
+      <text class="tt" x="568" y="58" text-anchor="middle">大埔</text>
+      <text class="ts" x="568" y="80" text-anchor="middle">現貨 2，未來 14 日仍缺</text>
+      <text class="ts" x="568" y="100" text-anchor="middle">調入後 15</text>
+      <text class="ts" x="568" y="118" text-anchor="middle">不必等貨倉採購到貨</text>
+    </svg>
+    <p class="muted">開場只有這一筆建議。執行後沙田 46 變 33，大埔 2 變 15，流水裡會多一筆調撥。</p>
+    <div class="demos">
+      <a href="http://localhost:3456/transfers"><strong>調撥建議</strong><span>地圖上的沙田 → 大埔，和執行按鈕</span></a>
+      <a href="http://localhost:3456/requests"><strong>維修站申請</strong><span>站點按自己的預測提出需求</span></a>
+      <a href="http://localhost:3456/map"><strong>香港地圖</strong><span>看節點實際落在哪一區</span></a>
+      <a href="http://localhost:3456/simulator"><strong>情景模擬</strong><span>需求變了，缺口和可調出的站會跟著變</span></a>
+    </div>
+    <h3>演示</h3>
+    <ol class="steps">
+      <li>調撥建議看地圖上的線和理由：大埔未來 14 日仍缺，沙田扣除預測與安全庫存後可以調出。</li>
+      <li>執行這一筆，回到庫存確認沙田 33、大埔 15。流水裡找得到這筆。</li>
+      <li>一鍵重置，把現場交還成開場的週二早班。</li>
+    </ol>
+  </section>
+</main>
+<script>
+(function () {
+  const teal = "var(--teal)";
+  const orange = "var(--orange)";
+  const blue = "var(--blue)";
+  const red = "var(--red)";
+  const gold = "var(--gold)";
+  const muted = "var(--muted-ink)";
+  const line = "var(--line)";
+  const ink = "var(--ink)";
+  const font = "var(--sans)";
+
+  const padActual = [9,9,9,9,14,13,9,9,9,9,9,13,14,10];
+  const padForecast = [9.35,9.35,9.35,9.35,13.18,13.18,9.35,9.35,9.35,9.35,9.35,13.18,13.18,9.35,9.35,9.35,9.35,9.35,13.18,13.18,9.35,9.35];
+  const padLo = [8.56,8.56,8.56,8.56,12.39,12.39,8.56,8.56,8.56,8.56,8.56,12.39,12.39,8.56,8.56,8.56,8.56,8.56,12.39,12.39,8.56,8.56];
+  const padHi = [10.14,10.14,10.14,10.14,13.97,13.97,10.14,10.14,10.14,10.14,10.14,13.97,13.97,10.14,10.14,10.14,10.14,10.14,13.97,13.97,10.14,10.14];
+
+  const cableActual = [3,3,3,3,4,3,3,2,3,3,3,4,3,3];
+  const cableForecast = [2.83,2.83,2.83,2.83,3.48,3.48,2.83,2.83,2.83,2.83,2.83,3.48,3.48,2.83,2.83,2.83,2.83,2.83,3.48,3.48,2.83,2.83,2.83];
+  const cableStock = [52,49,46,43,39,36,33,31,28,25,22,18,15,12,12];
+  const cableStockF = [null,null,null,null,null,null,null,null,null,null,null,null,null,null,12,9.17,6.34,3.51,0.04,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+
+  function el(name, attrs, text) {
+    const a = Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(" ");
+    return text == null ? `<${name} ${a}/>` : `<${name} ${a}>${text}</${name}>`;
+  }
+
+  function pathOf(values, x, y) {
+    let d = "";
+    let pen = false;
+    values.forEach((v, i) => {
+      if (v == null || Number.isNaN(v)) { pen = false; return; }
+      d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+      pen = true;
+    });
+    return d;
+  }
+
+  function band(lo, hi, from, x, y) {
+    const top = [];
+    const bot = [];
+    for (let i = from; i < lo.length; i++) {
+      if (lo[i] == null || hi[i] == null) continue;
+      top.push([x(i), y(hi[i])]);
+      bot.push([x(i), y(lo[i])]);
+    }
+    if (!top.length) return "";
+    const forward = top.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
+    const back = bot.reverse().map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
+    return `${forward}${back}Z`;
+  }
+
+  function chart(host, spec) {
+    const W = 720;
+    const H = spec.h;
+    const L = 44;
+    const R = spec.max2 ? 40 : 16;
+    const T = 16;
+    const B = 28;
+    const n = spec.n;
+    const iw = W - L - R;
+    const ih = H - T - B;
+    const x = (i) => L + (i / (n - 1)) * iw;
+    const y1 = (v) => T + ih - (v / spec.max1) * ih;
+    const y2 = (v) => T + ih - (v / spec.max2) * ih;
+    const parts = [];
+    parts.push(el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent" }));
+    for (let g = 0; g <= 4; g++) {
+      const yy = T + (ih * g) / 4;
+      parts.push(el("line", { x1: L, y1: yy.toFixed(1), x2: W - R, y2: yy.toFixed(1), stroke: line, "stroke-width": 1 }));
+      const label = spec.max1 - (spec.max1 * g) / 4;
+      parts.push(el("text", { x: L - 6, y: (yy + 4).toFixed(1), "text-anchor": "end", fill: muted, "font-size": 11, "font-family": font }, String(Math.round(label))));
+      if (spec.max2) {
+        const label2 = spec.max2 - (spec.max2 * g) / 4;
+        parts.push(el("text", { x: W - R + 6, y: (yy + 4).toFixed(1), fill: blue, "font-size": 11, "font-family": font }, String(Math.round(label2))));
+      }
+    }
+    if (spec.band) {
+      parts.push(el("path", { d: band(spec.band.lo, spec.band.hi, spec.band.from, x, y1), fill: orange, "fill-opacity": "0.16" }));
+    }
+    if (spec.shade) {
+      const x0 = x(spec.shade.from);
+      const x1 = x(spec.shade.to);
+      parts.push(el("rect", { x: x0.toFixed(1), y: T, width: (x1 - x0).toFixed(1), height: ih, fill: red, "fill-opacity": "0.08" }));
+    }
+    (spec.marks || []).forEach((m) => {
+      const xx = x(m.i);
+      parts.push(el("line", { x1: xx.toFixed(1), y1: T, x2: xx.toFixed(1), y2: T + ih, stroke: m.color, "stroke-width": 1.4, "stroke-dasharray": m.dash || "0" }));
+      parts.push(el("text", { x: (xx + 4).toFixed(1), y: T + 12 + (m.dy || 0), fill: m.color, "font-size": 11, "font-family": font }, m.label));
+    });
+    spec.series.forEach((s) => {
+      const y = s.axis === 2 ? y2 : y1;
+      parts.push(el("path", {
+        d: pathOf(s.values, x, y),
+        fill: "none",
+        stroke: s.color,
+        "stroke-width": s.width || 2,
+        "stroke-dasharray": s.dash || "0",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      }));
+    });
+    if (spec.dot) {
+      const xx = x(spec.dot.i);
+      const yy = y2(spec.dot.v);
+      parts.push(el("circle", { cx: xx.toFixed(1), cy: yy.toFixed(1), r: 4.5, fill: red }));
+    }
+    spec.xticks.forEach((t) => {
+      parts.push(el("text", { x: x(t.i).toFixed(1), y: H - 8, "text-anchor": "middle", fill: muted, "font-size": 11, "font-family": font }, t.label));
+    });
+    const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.label}">${parts.join("")}</svg>`;
+    host.innerHTML = svg;
+  }
+
+  const needN = padActual.length + padForecast.length;
+  const needActual = padActual.concat(Array(padForecast.length).fill(null));
+  const needForecast = Array(padActual.length).fill(null).concat(padForecast);
+  const needLo = Array(padActual.length).fill(null).concat(padLo);
+  const needHi = Array(padActual.length).fill(null).concat(padHi);
+  needForecast[padActual.length - 1] = padActual[padActual.length - 1];
+  chart(document.getElementById("chart-need"), {
+    h: 280,
+    n: needN,
+    max1: 16,
+    label: "煞車皮歷史消耗與預測",
+    band: { lo: needLo, hi: needHi, from: padActual.length },
+    series: [
+      { values: needActual, color: teal },
+      { values: needForecast, color: orange, dash: "5 4" }
+    ],
+    marks: [{ i: 14, color: muted, label: "今天 12/15", dash: "3 3" }],
+    xticks: [
+      { i: 0, label: "12/1" },
+      { i: 14, label: "12/15" },
+      { i: 20, label: "12/21" },
+      { i: 31, label: "1/1" },
+      { i: 35, label: "1/5" }
+    ]
+  });
+
+  const mile = [
+    { name: "荃灣 · 煞車皮", hist: 15, mile: 27, extra: 11 },
+    { name: "馬鞍山 · 煞車皮", hist: 14, mile: 22, extra: 7 },
+    { name: "馬鞍山 · 內胎", hist: 5, mile: 13, extra: 8 }
+  ];
+  (function bars() {
+    const W = 720, H = 200, L = 118, R = 28, T = 16, B = 28;
+    const max = 30;
+    const rowH = (H - T - B) / mile.length;
+    const parts = [el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent" })];
+    mile.forEach((row, i) => {
+      const y = T + i * rowH;
+      const w1 = ((W - L - R) * row.hist) / max;
+      const w2 = ((W - L - R) * row.mile) / max;
+      parts.push(el("text", { x: 8, y: y + 22, fill: ink, "font-size": 12, "font-family": font }, row.name));
+      parts.push(el("rect", { x: L, y: y + 6, width: w1.toFixed(1), height: 10, rx: 2, fill: teal }));
+      parts.push(el("rect", { x: L, y: y + 20, width: w2.toFixed(1), height: 10, rx: 2, fill: orange }));
+      parts.push(el("text", { x: (L + Math.min(w2, W - R - 56) + 6).toFixed(1), y: y + 30, fill: muted, "font-size": 11, "font-family": font }, `+${row.extra}`));
+    });
+    parts.push(el("text", { x: L, y: H - 8, fill: muted, "font-size": 11, "font-family": font }, "青：歷史用量"));
+    parts.push(el("text", { x: L + 110, y: H - 8, fill: muted, "font-size": 11, "font-family": font }, "橙：按目前里程"));
+    document.getElementById("chart-mile").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="騎行量相對歷史用量的修正">${parts.join("")}</svg>`;
+  })();
+
+  const cN = 37;
+  const cActual = cableActual.concat(Array(cN - cableActual.length).fill(null));
+  const cForecast = Array(14).fill(null).concat(cableForecast);
+  cForecast[13] = cableActual[13];
+  const cStock = cableStock.concat(Array(cN - cableStock.length).fill(null));
+  chart(document.getElementById("chart-reorder"), {
+    h: 320,
+    n: cN,
+    max1: 6,
+    max2: 60,
+    label: "煞車線消耗、庫存、耗盡與到貨",
+    shade: { from: 19, to: 35 },
+    series: [
+      { values: cActual, color: teal, axis: 1 },
+      { values: cForecast, color: orange, dash: "5 4", axis: 1 },
+      { values: cStock, color: blue, axis: 2, width: 2.4 },
+      { values: cableStockF, color: blue, dash: "5 4", axis: 2, width: 2.4 }
+    ],
+    marks: [
+      { i: 14, color: muted, label: "今天", dash: "3 3" },
+      { i: 19, color: red, label: "12/20 耗盡" },
+      { i: 35, color: gold, label: "1/5 到貨", dy: 16 }
+    ],
+    dot: { i: 19, v: 0 },
+    xticks: [
+      { i: 0, label: "12/1" },
+      { i: 14, label: "12/15" },
+      { i: 19, label: "12/20" },
+      { i: 31, label: "1/1" },
+      { i: 35, label: "1/5" }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
